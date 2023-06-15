@@ -1,7 +1,7 @@
 # สอนใช้งาน: Tic-Tac-Toe
 คุณจะได้สร้างเกม Tic-Tac-Toe ในหนึ่งในการสอนนี้ และไม่จำเป็นต้องมีความรู้เกี่ยวกับ React มาก่อน คุณจะได้เรียนรู้เทคนิคที่เป็นพื้นฐานสำหรับการสร้างแอพใด ๆ บน React และเมื่อคุณเข้าใจอย่างลึกซึ้ง คุณจะได้ความเข้าใจใน React อย่างลึกซึ้ง.
 
-### **Note**
+### **บันทึก**
 
 การสอนนี้เหมาะสำหรับผู้ที่ชอบการเรียนรู้ผ่านการปฏิบัติ และต้องการที่จะลงมือสร้างสิ่งที่สามารถจับต้องได้โดยเร็ว หากคุณชอบการเรียนรู้แต่ละแนวคิดทีละขั้นตอน คุณสามารถเริ่มต้นได้จาก[การอธิบาย UI.](https://react.dev/learn/describing-the-ui)
 
@@ -174,7 +174,7 @@ export default function Square() {
 
 [ลองเล่นได้ที่นี่](https://codesandbox.io/s/ljg0t8?file=%2FApp.js&utm_medium=sandpack)
 
-### **Note**
+### **บันทึก**
 
 คุณยังสามารถทำตามบทเรียนนี้โดยใช้เครื่องคอมพิวเตอร์ของคุณเองเป็นสภาพแวดล้อมในการพัฒนาโปรแกรม แต่ถ้าจะทำเช่นนี้ คุณต้องทำตามขั้นตอนต่อไปนี้:
 
@@ -268,8 +268,121 @@ export default function Square() {
 
 React components จำเป็นต้องการให้คืนค่าเป็น JSX element เดียวเท่านั้น, ไม่ใช่หลาย JSX elements ที่อยู่ติดกัน เช่น สองปุ่ม แต่เราสามารถใช้ fragments (`<>` และ `</>`) เพื่อห่อหุ้มหลาย JSX elements ที่อยู่ติดกันได้ ซึ่งจะช่วยให้ไม่เกิดข้อผิดพลาดในระบบ ดังนี้:
 
+```jsx
+export default function Square() {
+  return (
+    <>
+      <button className="square">X</button>
+      <button className="square">X</button>
+    </>
+  );
+}
+```
+ตอนนี้คุณควรจะเห็น:
 
+![image](https://github.com/pok9/learn_react/assets/47868032/f7d71435-f48a-4d48-ae75-ae2ac89a42b8)
 
+เยี่ยม! ตอนนี้คุณเพียงแค่ทำการคัดลอกและวางซ้ำๆ เพื่อเพิ่มสี่เหลี่ยมเป็นจำนวนเก้าช่องและ...
 
+![image](https://github.com/pok9/learn_react/assets/47868032/0154338c-b37c-4970-96bb-7209bae3e27e)
 
+โฮ้! สี่เหลี่ยมทั้งหมดของเราต่อเนื่องกันเป็นแถวเดียว, แต่เราต้องการให้มันเป็นรูปตารางเพื่อใช้สำหรับบอร์ด ในการแก้ปัญหานี้, เราต้องจัดสี่เหลี่ยมเหล่านี้เป็นแถวๆ โดยใช้ `div`s และเพิ่มคลาส CSS เมื่อเรากำลังทำแบบนี้, เราควรจะตั้งชื่อเลขที่สำหรับแต่ละสี่เหลี่ยม เพื่อให้แน่ใจว่าเราทราบว่าแต่ละสี่เหลี่ยมถูกจัดเรียงอย่างไร
+
+ในไฟล์ `App.js` คุณควรปรับปรุง component `Square` ให้มีลักษณะดังนี้:
+
+```jsx
+export default function Square() {
+  return (
+    <>
+      <div className="board-row">
+        <button className="square">1</button>
+        <button className="square">2</button>
+        <button className="square">3</button>
+      </div>
+      <div className="board-row">
+        <button className="square">4</button>
+        <button className="square">5</button>
+        <button className="square">6</button>
+      </div>
+      <div className="board-row">
+        <button className="square">7</button>
+        <button className="square">8</button>
+        <button className="square">9</button>
+      </div>
+    </>
+  );
+}
+```
+
+CSS ที่กำหนดอยู่ในไฟล์ styles.css จะกำหนดลักษณะทางมุมมอง (styles) ให้กับ divs ที่มี className ว่า "board-row". ตอนนี้ที่คุณได้จัดกลุ่ม components ของคุณเป็นแถวๆ โดยใช้ divs ที่มีการกำหนดลักษณะ (styled) แล้ว คุณก็จะได้กระดานเกม tic-tac-toe ที่คุณต้องการ:
+
+![image](https://github.com/pok9/learn_react/assets/47868032/2831fd6b-a950-499c-94fd-207400f02c2f)
+
+แต่ตอนนี้คุณก็มีปัญหาขึ้นมา คือ component ที่คุณตั้งชื่อว่า Square, จริงๆ แล้วไม่ได้เป็นสี่เหลี่ยมจตุรัสอีกต่อไป มาแก้ไขปัญหานี้ด้วยการเปลี่ยนชื่อเป็น Board:
+
+```jsx
+export default function Board() {
+  //...
+}
+```
+
+ณ จุดนี้ โค้ดของคุณควรจะมีลักษณะคล้ายๆ ดังนี้:
+
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+export default function Board() {
+  return (
+    <>
+      <div className="board-row">
+        <button className="square">1</button>
+        <button className="square">2</button>
+        <button className="square">3</button>
+      </div>
+      <div className="board-row">
+        <button className="square">4</button>
+        <button className="square">5</button>
+        <button className="square">6</button>
+      </div>
+      <div className="board-row">
+        <button className="square">7</button>
+        <button className="square">8</button>
+        <button className="square">9</button>
+      </div>
+    </>
+  );
+}
+
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/f5465459-e043-435f-9704-1cbde760aa78">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/8gvtku?file=%2FApp.js&utm_medium=sandpack)
+
+### **บันทึก**
+
+หืม... นั่นเป็นการพิมพ์ที่มากมาย! แต่ไม่ต้องกังวล คุณสามารถคัดลอกและวางโค้ดจากหน้านี้ได้ อย่างไรก็ตาม ถ้าคุณกำลังมองหาความท้าทายที่เล็กน้อย เราแนะนำให้คุณลองพิมพ์โค้ดด้วยตัวคุณเองอย่างน้อยหนึ่งครั้ง ก่อนที่คุณจะเริ่มคัดลอก.
+
+## การส่งข้อมูลผ่าน props
+
+คุณไม่จำเป็นต้องคัดลอกและวางโค้ดเหมือนกันหลายครั้ง. React ช่วยให้คุณสร้างคอมโพเนนต์ที่สามารถใช้ซ้ำเพื่อป้องกันการสร้างโค้ดที่ซับซ้อนและซ้ำซ้อน. ด้วยวิธีนี้, คุณสามารถสร้างคอมโพเนนต์ที่จะอัปเดตค่าของเชลล์เมื่อมีการคลิก.
+
+ขั้นแรก คุณจะสร้างคอมโพเนนต์ใหม่ชื่อว่า Square โดยการคัดลอกโค้ดของเชลล์แรกจากคอมโพเนนต์ Board ของคุณ. โค้ดที่คุณจะคัดลอกคือ <button className="square">1</button> แล้ววางลงไปในคอมโพเนนต์ Square ใหม่ของคุณ:
+
+```jsx
+function Square() {
+  return <button className="square">1</button>;
+}
+
+export default function Board() {
+  // ...
+}
+```
 
