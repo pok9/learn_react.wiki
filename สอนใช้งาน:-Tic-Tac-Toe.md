@@ -385,4 +385,102 @@ export default function Board() {
   // ...
 }
 ```
+จากนั้นคุณจะอัปเดตคอมโพเนนต์ Board ให้แสดงคอมโพเนนต์ Square ที่คุณสร้างขึ้นด้วยการใช้ไวยากรณ์ JSX:
+
+```jsx
+// ...
+export default function Board() {
+  return (
+    <>
+      <div className="board-row">
+        <Square />
+        <Square />
+        <Square />
+      </div>
+      <div className="board-row">
+        <Square />
+        <Square />
+        <Square />
+      </div>
+      <div className="board-row">
+        <Square />
+        <Square />
+        <Square />
+      </div>
+    </>
+  );
+}
+```
+คอมโพเนนต์ของเราที่เราสร้างขึ้นเอง เช่น `Board` และ `Square` ต้องใช้ตัวอักษรตัวพิมพ์ใหญ่เป็นตัวเริ่มต้น ซึ่งมันไม่เหมือนกับการทำงานกับแท็ก `div` ทั่วไปในบราวเซอร์
+
+มาดูกันเถอะ:
+
+![image](https://github.com/pok9/learn_react/assets/47868032/4a50ec37-d6c2-4e02-8955-13a535637875)
+
+
+โอ้ไม่! คุณได้สูญเสียตัวเลขที่เคยปรากฎอยู่ในแต่ละช่องไปแล้ว ทุกช่องตอนนี้แสดงข้อความว่า "1" หากจะแก้ไขปัญหานี้ คุณจะต้องใช้ props (คุณสมบัติ) เพื่อส่งค่าที่แต่ละช่องควรมีจาก component `แม่ (Board)` ไปยัง component `ลูก (Square)` ของมัน
+
+อัปเดต component `Square` เพื่ออ่านค่า prop ที่คุณจะส่งจาก `Board`:
+
+```jsx
+function Square({ value }) {
+  return <button className="square">1</button>;
+}
+```
+
+ฟังก์ชัน `Square({ value })` แสดงว่า component Square สามารถรับ prop ที่ชื่อว่า `value` จาก component อื่นได้.
+
+ตอนนี้คุณต้องการแสดงค่าที่ได้รับนี้แทนที่จะแสดงเลข `1` ภายในทุกๆ ช่อง คุณลองทำดูแบบนี้:
+
+```jsx
+function Square({ value }) {
+  return <button className="square">value</button>;
+}
+```
+อ๊ะ, นี่ไม่ใช่สิ่งที่คุณต้องการ:
+
+![image](https://github.com/pok9/learn_react/assets/47868032/40c86dd7-fdd3-40f2-90fb-65676a51a226)
+
+คุณต้องการแสดงผลตัวแปร JavaScript ที่ชื่อว่า `value` จาก component ของคุณ ไม่ใช่ข้อความ "value" ถ้าคุณต้องการ "เข้าสู่โหมด JavaScript" จาก JSX, คุณจะต้องใช้วงเล็บปีกกา {}. ให้เพิ่มวงเล็บปีกกา {} รอบ `value` ใน JSX ดังนี้:
+
+```jsx
+function Square({ value }) {
+  return <button className="square">{value}</button>;
+}
+```
+หากคุณได้ทำตามขั้นตอนที่ได้กล่าวมาแล้ว หน้าจอของคุณควรจะแสดงกระดานที่ยังไม่มีอะไรเลย หรือว่างเปล่าอยู่
+
+![image](https://github.com/pok9/learn_react/assets/47868032/98406a08-d891-4c7b-9ace-5bd52015e297)
+
+เหตุผลที่ทำให้คุณเห็นกระดานว่างเปล่าอยู่เพราะคอมโพเนนต์ `Board` ยังไม่ได้ส่งค่าผ่าน prop ที่ชื่อ `value` ไปยังแต่ละคอมโพเนนต์ `Square` ที่มันสร้างขึ้น ดังนั้นเราจะต้องแก้ปัญหานี้ด้วยการเพิ่ม prop `value` ให้กับทุกๆ คอมโพเนนต์ `Square` ที่ถูกสร้างขึ้นโดยคอมโพเนนต์ `Board`
+
+```jsx
+export default function Board() {
+  return (
+    <>
+      <div className="board-row">
+        <Square value="1" />
+        <Square value="2" />
+        <Square value="3" />
+      </div>
+      <div className="board-row">
+        <Square value="4" />
+        <Square value="5" />
+        <Square value="6" />
+      </div>
+      <div className="board-row">
+        <Square value="7" />
+        <Square value="8" />
+        <Square value="9" />
+      </div>
+    </>
+  );
+}
+```
+ตอนนี้คุณควรจะเห็นตารางแสดงตัวเลขอีกครั้ง นั่นคือ:
+
+![image](https://github.com/pok9/learn_react/assets/47868032/3ad41397-fbd9-457d-a012-db356b9d3696)
+
+
+
 
