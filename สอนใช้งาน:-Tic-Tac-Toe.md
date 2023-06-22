@@ -690,4 +690,4 @@ function Square({ value }) {
 }
 ```
 
-
+Next, you’ll add the onSquareClick function to the Square component’s props:
