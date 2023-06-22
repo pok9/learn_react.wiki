@@ -690,6 +690,60 @@ function Square({ value }) {
 }
 ```
 
-Next, you’ll add the onSquareClick function to the Square component’s props:
+ถัดไปคุณจะเพิ่มฟังก์ชัน `onSquareClick` เข้าไปใน props ของคอมโพเนนต์ `Square`:
+
+```jsx
+function Square({ value, onSquareClick }) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+```
+ตอนนี้คุณจะเชื่อมต่อ prop `onSquareClick` กับฟังก์ชันในคอมโพเนนต์ `Board` ที่คุณตั้งชื่อว่า `handleClick` การเชื่อมต่อ `onSquareClick` กับ `handleClick` คุณจะส่งฟังก์ชันไปยัง prop `onSquareClick` ของคอมโพเนนต์ `Square` ตัวแรก:
+
+```jsx
+export default function Board() {
+  const [squares, setSquares] = useState(Array(9).fill(null));
+
+  return (
+    <>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={handleClick} />
+        //...
+  );
+}
+```
+
+สุดท้ายเลย, คุณจะต้องนิยามฟังก์ชัน handleClick ภายในคอมโพเนนต์ Board เพื่อที่จะอัปเดตอาร์เรย์ squares ซึ่งเก็บสถานะของกระดานของคุณ:
+
+```jsx
+export default function Board() {
+  const [squares, setSquares] = useState(Array(9).fill(null));
+
+  function handleClick() {
+    const nextSquares = squares.slice(); //ที่ทำแบบนี้เพราะจะไม่ทำการเปลี่ยนค่าของ state โดยตรง ซึ่งเป็นการกระทำที่ควรหลีกเลี่ยงใน React เนื่องจากการอัปเดต state โดยตรงอาจจะไม่ทำให้ component re-render และส่งผลกระทบกับการทำงานของแอปพลิเคชัน
+    nextSquares[0] = "X";
+    setSquares(nextSquares);
+  }
+
+  return (
+    // ...
+  )
+}
+```
+
+ฟังก์ชัน `handleClick` จะสร้างสำเนาของอาร์เรย์ `squares` (`nextSquares`) ด้วยวิธีการ `slice()` ของ Array ใน JavaScript แล้วก็, `handleClick` จะอัปเดตอาร์เรย์ `nextSquares` เพื่อเพิ่ม `X` ลงไปที่ช่องแรก (ดัชนี `[0]`)
+
+การเรียกฟังก์ชัน `setSquares` จะทำให้ React ทราบว่าสถานะของคอมโพเนนท์ได้เปลี่ยนแปลง นี่จะทำให้การเรนเดอร์ใหม่ของคอมโพเนนท์ที่ใช้สถานะ `squares` (คือ `Board`) รวมถึงคอมโพเนนท์ย่อยของมัน (คือ คอมโพเนนท์ `Square` ที่สร้างเป็นกระดาน) เกิดขึ้น
+
+### **บันทึก**
+
+JavaScript สนับสนุน (closures)[https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures] ซึ่งหมายความว่าฟังก์ชันภายใน (เช่น handleClick) สามารถเข้าถึงตัวแปรและฟังก์ชันที่ถูกกำหนดไว้ในฟังก์ชันภายนอก (เช่น Board) ฟังก์ชัน handleClick สามารถอ่านสถานะของ squares และเรียกใช้เมธอด setSquares เพราะทั้งสองอยู่ภายในฟังก์ชัน Board.
+
+Now you can add X’s to the board…  but only to the upper left square. Your handleClick function is hardcoded to update the index for the upper left square (0). Let’s update handleClick to be able to update any square. Add an argument i to the handleClick function that takes the index of the square to update:
+
+
 
 
