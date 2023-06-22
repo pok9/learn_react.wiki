@@ -678,6 +678,16 @@ function Square({value}) {
 
 ต่อไปคุณจำเป็นต้องเปลี่ยนสิ่งที่เกิดขึ้นเมื่อมีการคลิกที่ `Square` ใดๆ ขณะนี้ `Board` component เป็นผู้ดูแลเรื่องการเติมค่าลงในแต่ละช่อง คุณจำเป็นต้องสร้างวิธีให้ `Square` สามารถอัปเดตสถานะของ `Board` ได้ เนื่องจากสถานะเป็นสิ่งที่ส่วนตัวในแต่ละ component ที่กำหนดขึ้น จึงไม่สามารถอัปเดตสถานะของ `Board` ได้โดยตรงจาก `Square`
 
-Instead, you’ll pass down a function from the Board component to the Square component, and you’ll have Square call that function when a square is clicked. You’ll start with the function that the Square component will call when it is clicked. You’ll call that function onSquareClick:
+แทนที่จะเปลี่ยนสถานะของคอมโพเนนต์ Board โดยตรง คุณจะส่งฟังก์ชันลงไปยังคอมโพเนนต์ Square จากคอมโพเนนต์ Board และคอมโพเนนต์ Square จะเรียกฟังก์ชันนั้นเมื่อมีการคลิกที่ช่องตาราง (Square) คุณจะเริ่มต้นด้วยการสร้างฟังก์ชันที่คอมโพเนนต์ Square จะเรียกเมื่อถูกคลิก คุณจะเรียกฟังก์ชันนี้ว่า "onSquareClick".
+
+```jsx
+function Square({ value }) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+```
 
 
