@@ -740,9 +740,45 @@ export default function Board() {
 
 ### **บันทึก**
 
-JavaScript สนับสนุน (closures)[https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures] ซึ่งหมายความว่าฟังก์ชันภายใน (เช่น handleClick) สามารถเข้าถึงตัวแปรและฟังก์ชันที่ถูกกำหนดไว้ในฟังก์ชันภายนอก (เช่น Board) ฟังก์ชัน handleClick สามารถอ่านสถานะของ squares และเรียกใช้เมธอด setSquares เพราะทั้งสองอยู่ภายในฟังก์ชัน Board.
+JavaScript สนับสนุน [closures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures) ซึ่งหมายความว่าฟังก์ชันภายใน (เช่น handleClick) สามารถเข้าถึงตัวแปรและฟังก์ชันที่ถูกกำหนดไว้ในฟังก์ชันภายนอก (เช่น Board) ฟังก์ชัน handleClick สามารถอ่านสถานะของ squares และเรียกใช้เมธอด setSquares เพราะทั้งสองอยู่ภายในฟังก์ชัน Board.
 
-Now you can add X’s to the board…  but only to the upper left square. Your handleClick function is hardcoded to update the index for the upper left square (0). Let’s update handleClick to be able to update any square. Add an argument i to the handleClick function that takes the index of the square to update:
+ตอนนี้คุณสามารถเพิ่ม 'X' ลงบนกระดานได้... แต่ก็เฉพาะที่ช่องมุมบนซ้ายเท่านั้น ฟังก์ชัน handleClick ของคุณถูกกำหนดค่าเป็นตัวเลขที่ค่าเฉพาะเจาะจงสำหรับช่องมุมบนซ้าย (0) หากเราต้องการให้ฟังก์ชัน handleClick สามารถอัปเดตช่องใดๆได้ เราจำเป็นต้องเพิ่มอาร์กิวเมนต์ i ให้กับฟังก์ชัน handleClick ซึ่งรับค่าดัชนีของช่องที่ต้องการอัปเดต
+
+```jsx
+export default function Board() {
+  const [squares, setSquares] = useState(Array(9).fill(null));
+
+  function handleClick(i) {
+    const nextSquares = squares.slice();
+    nextSquares[i] = "X";
+    setSquares(nextSquares);
+  }
+
+  return (
+    // ...
+  )
+}
+```
+
+ต่อไปนี้คุณต้องส่งตัวเลข `i` (ซึ่งเป็นตำแหน่งของช่องนั้นๆ) ไปให้ฟังก์ชัน `handleClick` นั่นเอง คุณอาจลองทำโดยการส่งค่าตรงๆเข้าไปที่ prop `onSquareClick` ของ `Square` โดยใช้ `handleClick(0)` อย่างนี้ใน JSX แต่คุณจะพบว่าวิธีนี้ไม่สามารถทำงานได้เลย
+
+```jsx
+<Square value={squares[0]} onSquareClick={handleClick(0)} />
+```
+
+สาเหตุที่วิธีนี้ไม่สามารถทำงานได้คือ การที่คุณเรียก `handleClick(0)` จะเป็นส่วนหนึ่งของกระบวนการแสดงผลของคอมโพเนนต์ Board แต่เพราะ `handleClick(0)` มีการเปลี่ยนแปลงสถานะของคอมโพเนนต์ Board ผ่าน `setSquares` ดังนั้นคอมโพเนนต์ Board ของคุณจะถูกแสดงผลใหม่อีกครั้ง ซึ่งส่งผลให้มีการเรียก `handleClick(0)` อีกครั้ง ทำให้เกิดการวนซ้ำไปเรื่อยๆ
+
+<img width="497" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/9cb6c195-1fb2-4096-b192-a69cc6b208e3">
+
+
+
+
+
+
+
+
+
+
 
 
 
