@@ -768,9 +768,125 @@ export default function Board() {
 
 สาเหตุที่วิธีนี้ไม่สามารถทำงานได้คือ การที่คุณเรียก `handleClick(0)` จะเป็นส่วนหนึ่งของกระบวนการแสดงผลของคอมโพเนนต์ Board แต่เพราะ `handleClick(0)` มีการเปลี่ยนแปลงสถานะของคอมโพเนนต์ Board ผ่าน `setSquares` ดังนั้นคอมโพเนนต์ Board ของคุณจะถูกแสดงผลใหม่อีกครั้ง ซึ่งส่งผลให้มีการเรียก `handleClick(0)` อีกครั้ง ทำให้เกิดการวนซ้ำไปเรื่อยๆ
 
-<img width="497" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/9cb6c195-1fb2-4096-b192-a69cc6b208e3">
+<img width="70%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/9cb6c195-1fb2-4096-b192-a69cc6b208e3">
 
+ทำไมปัญหานี้ถึงไม่เกิดขึ้นในตอนก่อนหน้า?
 
+"เมื่อคุณส่ง `onSquareClick={handleClick}` ลงไปในครั้งที่แล้ว คุณแค่ส่งฟังก์ชัน `handleClick` เป็น prop ไม่ได้เรียกใช้มันทันที! แต่ครั้งนี้คุณเรียกใช้ฟังก์ชันนั้นทันที — สังเกตุว่ามีวงเล็บใน `handleClick(0)` — ซึ่งทำให้มันทำงานก่อนเวลา. คุณไม่ต้องการให้ `handleClick` ทำงานจนกว่าผู้ใช้จะคลิก!"
+
+"คุณสามารถแก้ไขได้โดยการสร้างฟังก์ชัน เช่น `handleFirstSquareClick` ที่เรียกใช้ `handleClick(0)`, ฟังก์ชัน `handleSecondSquareClick` ที่เรียกใช้ `handleClick(1)`, และอื่น ๆ ต่อไป คุณจะส่ง (ไม่ใช่เรียก) ฟังก์ชันเหล่านี้ลงเป็น props เช่น `onSquareClick={handleFirstSquareClick}` นี่จะช่วยแก้ไขปัญหาของการวนซ้ำอย่างไม่สิ้นสุดนี้"
+
+"แต่การกำหนดฟังก์ชันเป็นจำนวนเก้าฟังก์ชันและการตั้งชื่อแต่ละฟังก์ชันนั้นมันจะซับซ้อนมากเกินไป แทนที่จะทำแบบนั้น มาลองทำแบบนี้ดีกว่า:"
+
+```jsx
+export default function Board() {
+  // ...
+  return (
+    <>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        // ...
+  );
+}
+```
+โปรดสังเกตว่ามีการใช้ syntax ใหม่คือ `() =>` ที่นี่, `() => handleClick(0)` คือ arrow function, ซึ่งเป็นวิธีที่สั้นกว่าในการกำหนดฟังก์ชัน เมื่อมีการคลิกที่ช่องทางนี้ คำสั่งที่อยู่หลังเครื่องหมาย `=>` หรือ "ลูกศร" จะถูกทำงาน โดยที่จะเรียกฟังก์ชัน `handleClick(0)`.
+
+ตอนนี้คุณจำเป็นต้องอัปเดต 8 ช่องที่เหลือให้เรียกฟังก์ชัน `handleClick` ผ่าน arrow functions ที่คุณส่งไป โปรดตรวจสอบว่าพารามิเตอร์ที่ใช้ในการเรียกฟังก์ชัน `handleClick` ของแต่ละช่องจะตรงกับดัชนี (index) ของช่องนั้นๆ อย่างถูกต้อง
+
+```jsx
+export default function Board() {
+  // ...
+  return (
+    <>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+    </>
+  );
+};
+```
+
+ตอนนี้คุณสามารถเพิ่ม 'X' ลงในช่องใด ๆ บนกระดานได้โดยการคลิกที่ช่องเหล่านั้น
+
+![tictac-adding-x-s](https://github.com/pok9/learn_react/assets/47868032/d813a99f-e16e-4ee2-b91c-b5362489d565)
+
+แต่คราวนี้การจัดการสถานะทั้งหมดจะถูกดำเนินการโดยคอมโพเนนต์ Board ทั้งหมดนั่นเอง!
+
+นี่คือรูปแบบที่โค้ดของคุณควรจะมีลักษณะเป็นแบบนี้:
+
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+import { useState } from 'react';
+
+function Square({ value, onSquareClick }) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+
+export default function Board() {
+  const [squares, setSquares] = useState(Array(9).fill(null));
+
+  function handleClick(i) {
+    const nextSquares = squares.slice();
+    nextSquares[i] = 'X';
+    setSquares(nextSquares);
+  }
+
+  return (
+    <>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+    </>
+  );
+}
+
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/5b54dbc6-2496-46ba-8c3f-3d53ca9e00af">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/3u692g?file=%2FApp.js&utm_medium=sandpack)
+
+ตอนนี้การจัดการสถานะของแอพพลิเคชันมีอยู่ในคอมโพเนนต์ `Board` แล้ว ทำให้คอมโพเนนต์แม่ คือ `Board` สามารถส่ง props ลงไปยังคอมโพเนนต์ลูก คือ `Square` ให้แสดงผลอย่างถูกต้อง และเมื่อมีการคลิกที่ `Square` คอมโพเนนต์ลูก คือ `Square` จะร้องขอให้คอมโพเนนต์แม่ คือ `Board` อัปเดตสถานะของบอร์ด และเมื่อสถานะของ `Board` เปลี่ยนแปลง ทั้งคอมโพเนนต์ `Board` และทุกคอมโพเนนต์ลูก `Square` จะทำการเรนเดอร์ใหม่อัตโนมัติ การรักษาสถานะของทุกช่องในคอมโพเนนต์ `Board` จะช่วยให้สามารถตรวจสอบผู้ชนะในอนาคตได้
+
+มาทบทวนกันเรื่องที่เกิดขึ้นเมื่อผู้ใช้คลิกที่ช่องบนซ้ายสุดบนบอร์ดเพื่อเพิ่ม X ลงไป:
+
+1. Clicking on the upper left square runs the function that the button received as its onClick prop from the Square. The Square component received that function as its onSquareClick prop from the Board. The Board component defined that function directly in the JSX. It calls handleClick with an argument of 0.
 
 
 
