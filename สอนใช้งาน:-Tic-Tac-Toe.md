@@ -939,9 +939,296 @@ const nextSquares = ['X', null, null, null, null, null, null, null, null];
 
 ## ผลัดกัน
 
-It’s now time to fix a major defect in this tic-tac-toe game: the “O”s cannot be marked on the board.
+ตอนนี้ถึงเวลาแก้ไขข้อบกพร่องที่สำคัญในเกมเอ็กซ์โอนี้: ไม่สามารถวางสัญลักษณ์ "O" บนกระดานได้
 
+ในบอร์ดคอมโพเนนต์เราจะเพิ่มส่วนของ state โดยเราจะตั้งค่าการเล่นครั้งแรกให้เป็น "X" โดยค่าเริ่มต้น นั่นคือเราจะเพิ่มตัวแปร state ในคอมโพเนนต์ Board เพื่อเก็บค่า "xIsNext" ซึ่งจะบอกว่าเป็นการเล่นต่อไปของ "X" หรือไม่
 
+```jsx
+function Board() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [squares, setSquares] = useState(Array(9).fill(null));
+
+  // ...
+}
+```
+
+เมื่อผู้เล่นเคลื่อนที่แล้ว ค่า `xIsNext` (ตัวแปรประเภท boolean) จะถูกสลับเพื่อกำหนดผู้เล่นถัดไปที่จะเล่น และสถานะของเกมจะถูกบันทึกไว้ คุณจะอัปเดตฟังก์ชัน `handleClick` ในคอมโพเนนต์ `Board` เพื่อสลับค่าของ `xIsNext`
+
+```jsx
+export default function Board() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [squares, setSquares] = useState(Array(9).fill(null));
+
+  function handleClick(i) {
+    const nextSquares = squares.slice();
+    if (xIsNext) {
+      nextSquares[i] = "X";
+    } else {
+      nextSquares[i] = "O";
+    }
+    setSquares(nextSquares);
+    setXIsNext(!xIsNext);
+  }
+
+  return (
+    //...
+  );
+}
+```
+
+ตอนนี้เมื่อคลิกที่ช่องต่างๆ จะเปลี่ยนกลับและสลับระหว่างตัวอักษร `X` และ `O` ตามที่ควรจะเป็น!
+
+แต่รอดูสักนิดนะ มีปัญหาเกิดขึ้น ลองคลิกที่ช่องเดียวกันหลายครั้งดูสิ:
+
+![o-replaces-x](https://github.com/pok9/learn_react/assets/47868032/35cbcf9f-2f3c-445c-8d22-cadb6f93b876)
+
+เมื่อคลิกที่ช่องตารางเดียวกันหลายครั้ง จะเกิดการเขียนทับ `X` ด้วย `O`! ในขณะที่สิ่งนี้อาจเพิ่มความสนุกสนานให้กับเกม แต่ในขณะนี้เราจะยึดตามกฎเดิมไว้ก่อน
+
+เมื่อคุณคลิกที่ช่องตารางเพื่อเพิ่มเครื่องหมาย X หรือ O บนกระดาน คุณจะตรวจสอบก่อนว่าช่องตารางนั้นมีเครื่องหมาย X หรือ O อยู่แล้วหรือไม่ หากช่องตารางนั้นถูกกรอกไปแล้ว คุณจะหยุดการทำงานของฟังก์ชัน handleClick และไม่ทำการอัปเดตสถานะของกระดาน โดยคืนค่าเพื่อออกจากฟังก์ชันก่อนที่จะดำเนินการต่อ
+
+```jsx
+function handleClick(i) {
+  if (squares[i]) {
+    return;
+  }
+  const nextSquares = squares.slice();
+  //...
+}
+```
+
+ตอนนี้คุณสามารถเพิ่มเครื่องหมาย X หรือ O เฉพาะในช่องตารางที่ว่างเท่านั้น! นี่คือโค้ดที่คุณควรมีในจุดนี้:
+
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+import { useState } from 'react';
+
+function Square({value, onSquareClick}) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+
+export default function Board() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [squares, setSquares] = useState(Array(9).fill(null));
+
+  function handleClick(i) {
+    if (squares[i]) {
+      return;
+    }
+    const nextSquares = squares.slice();
+    if (xIsNext) {
+      nextSquares[i] = 'X';
+    } else {
+      nextSquares[i] = 'O';
+    }
+    setSquares(nextSquares);
+    setXIsNext(!xIsNext);
+  }
+
+  return (
+    <>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+    </>
+  );
+}
+
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/393f108a-feec-460f-821b-09f366ce9a70">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/zn8v80?file=%2FApp.js&utm_medium=sandpack)
+
+## ประกาศผู้ชนะ
+
+ตอนนี้ที่ผู้เล่นสามารถสลับตากันได้แล้ว คุณต้องการแสดงผลเมื่อเกมถูกชนะหรือไม่มีช่องว่างให้เล่นต่อได้อีก ในการทำเช่นนี้ คุณจะเพิ่มฟังก์ชันช่วยที่ชื่อว่า `calculateWinner` ที่รับอาร์เรย์ของช่องทั้ง 9 ตำแหน่งเข้ามา และตรวจสอบว่ามีผู้ชนะหรือไม่ และคืนค่า `X`, `O`, หรือ `null` ตามเหมาะสม ไม่ต้องกังวลเกี่ยวกับฟังก์ชัน `calculateWinner มากนัก เนื่องจากฟังก์ชันนี้ไม่ได้เฉพาะเจาะจงกับ React:
+
+```jsx
+export default function Board() {
+  //...
+}
+
+function calculateWinner(squares) {
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const [a, b, c] = lines[i];
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return squares[a];
+    }
+  }
+  return null;
+}
+```
+
+### **บันทึก**
+
+ไม่ว่าคุณจะกำหนดฟังก์ชัน `calculateWinner` ก่อนหรือหลัง `Board` ก็ไม่มีผลต่อการทำงานของโปรแกรม แต่ในที่นี้เราจะย้าย calculateWinner ไปที่ส่วนท้ายของโค้ดเพื่อให้คุณไม่ต้องเลื่อนหน้าจอขึ้นมาเพื่อดูโค้ดของ Board ทุกครั้งที่คุณแก้ไข:
+
+ในฟังก์ชัน `handleClick` ของคอมโพเนนต์ `Board` คุณจะเรียกใช้ฟังก์ชัน `calculateWinner(squares)` เพื่อตรวจสอบว่าผู้เล่นได้ชนะหรือไม่ คุณจะทำการตรวจสอบนี้พร้อมกับการตรวจสอบว่าผู้ใช้คลิกที่ช่องที่มี `X` หรือ `O` ได้แล้วหรือยัง โดยเราต้องการให้คืนค่าทันทีในทั้งสองกรณี:
+
+```jsx
+function handleClick(i) {
+  if (squares[i] || calculateWinner(squares)) {
+    return;
+  }
+  const nextSquares = squares.slice();
+  //...
+}
+```
+
+เพื่อแจ้งให้ผู้เล่นทราบเมื่อเกมสิ้นสุดลง คุณสามารถแสดงข้อความเช่น "ผู้ชนะ: X" หรือ "ผู้ชนะ: O" บนหน้าต่างเกมได้ ในการทำนี้ คุณจะเพิ่มส่วน`สถานะ`ลงในคอมโพเนนต์ `Board` สถานะนี้จะแสดงผู้ชนะหากเกมสิ้นสุดลง และหากเกมยังไม่จบ คุณจะแสดงผู้เล่นคนต่อไปได้:
+
+```jsx
+export default function Board() {
+  // ...
+  const winner = calculateWinner(squares);
+  let status;
+  if (winner) {
+    status = "Winner: " + winner;
+  } else {
+    status = "Next player: " + (xIsNext ? "X" : "O");
+  }
+
+  return (
+    <>
+      <div className="status">{status}</div>
+      <div className="board-row">
+        // ...
+  )
+}
+```
+
+ยินดีด้วย! ตอนนี้คุณมีเกม tic-tac-toe ที่ใช้งานได้ และคุณเพิ่งได้เรียนรู้พื้นฐานของ React ด้วย ดังนั้นคุณคือผู้ชนะที่แท้จริงที่นี่  โค้ดที่ถูกต้องจะมีลักษณะดังนี้:
+
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+import { useState } from 'react';
+
+function Square({value, onSquareClick}) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+
+export default function Board() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [squares, setSquares] = useState(Array(9).fill(null));
+
+  function handleClick(i) {
+    if (calculateWinner(squares) || squares[i]) {
+      return;
+    }
+    const nextSquares = squares.slice();
+    if (xIsNext) {
+      nextSquares[i] = 'X';
+    } else {
+      nextSquares[i] = 'O';
+    }
+    setSquares(nextSquares);
+    setXIsNext(!xIsNext);
+  }
+
+  const winner = calculateWinner(squares);
+  let status;
+  if (winner) {
+    status = 'Winner: ' + winner;
+  } else {
+    status = 'Next player: ' + (xIsNext ? 'X' : 'O');
+  }
+
+  return (
+    <>
+      <div className="status">{status}</div>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+    </>
+  );
+}
+
+function calculateWinner(squares) {
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const [a, b, c] = lines[i];
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return squares[a];
+    }
+  }
+  return null;
+}
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/68b1c305-fd8a-426b-bbff-4540d6b94fe4">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/wxdz6z?file=%2FApp.js&utm_medium=sandpack)
+
+# เพิ่มฟีเจอร์ "Time Travel"
+
+As a final exercise, let’s make it possible to “go back in time” to the previous moves in the game.
 
 
 
