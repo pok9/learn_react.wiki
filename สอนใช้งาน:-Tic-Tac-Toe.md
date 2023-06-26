@@ -1283,4 +1283,82 @@ export default function Game() {
 
 โปรดทราบว่าคุณกำลังลบคำสั่ง "export default" ที่อยู่ก่อนการประกาศฟังก์ชัน "Board()" และเพิ่มคำสั่ง "export default" ที่อยู่ก่อนการประกาศฟังก์ชัน "Game()" นี้ การทำเช่นนี้จะแสดงให้เห็นว่าไฟล์ index.js ใช้คอมโพเนนต์ "Game" เป็นคอมโพเนนต์หลักแทนคอมโพเนนต์ "Board" นอกจากนี้ มีการเพิ่มตัวองค์ประกอบ div เพิ่มเติมในคอมโพเนนต์ "Game" เพื่อเตรียมพื้นที่สำหรับข้อมูลเกมที่คุณจะเพิ่มลงในบอร์ดในภายหลัง
 
-Add some state to the Game component to track which player is next and the history of moves:
+ในส่วนของคอมโพเนนต์ "Game" ให้เพิ่มสถานะเพื่อติดตามผู้เล่นคนถัดไป และประวัติการเล่น:
+
+```jsx
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  // ...
+```
+
+`[Array(9).fill(null)]` คือการสร้างอาร์เรย์ใหม่ที่มี 9 ตำแหน่ง โดยทุกตำแหน่งถูกเติมด้วยค่า `null`. แต่เนื่องจากการสร้างอาร์เรย์นี้เราได้ทำในวงเล็บสี่เหลี่ยม [] ทำให้เราได้อาร์เรย์ใหม่ที่มีสมาชิกเพียงหนึ่งรายการ และสมาชิกรายการนั้นคืออาร์เรย์ที่มีค่า null 9 ตัวที่เราสร้างขึ้นมาในขั้นตอนแรก ดังนั้นอาร์เรย์ทั้งหมดนี้จึงมีลักษณะเป็นอาร์เรย์ภายในอาร์เรย์ หรือที่เรียกว่า 2 มิติ
+
+สำหรับการแสดงผลช่องสี่เหลี่ยมสำหรับการเดินของครั้งนี้ คุณจะต้องอ่านอาร์เรย์ squares ล่าสุดจากประวัติ คุณไม่จำเป็นต้องใช้ useState สำหรับสิ่งนี้—คุณมีข้อมูลเพียงพอแล้วในการคำนวณมันระหว่างการแสดงผล
+
+```jsx
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const currentSquares = history[history.length - 1];
+  // ...
+```
+
+ถัดไป, สร้างฟังก์ชัน `handlePlay` ภายในคอมโพเนนต์ `Game` ซึ่งจะถูกเรียกใช้งานโดยคอมโพเนนต์ `Board` เพื่ออัปเดตเกม นำ `xIsNext`, `currentSquares` และ `handlePlay` ไปใส่เป็น props ให้กับคอมโพเนนต์ `Board`.
+
+```jsx
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const currentSquares = history[history.length - 1];
+
+  function handlePlay(nextSquares) {
+    // TODO
+  }
+
+  return (
+    <div className="game">
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+        //...
+  )
+}
+```
+
+เราจะทำการปรับคอมโพเนนต์ Board ให้ได้รับควบคุมอย่างสมบูรณ์จาก props ที่มันได้รับ ดังนั้น เราจะแก้ไขคอมโพเนนต์ Board ให้รับสาม props ได้แก่ xIsNext, squares และฟังก์ชัน onPlay ใหม่ ฟังก์ชัน onPlay นี้จะถูกเรียกใช้โดยคอมโพเนนต์ Board เพื่อส่งอาร์เรย์ squares ที่ได้รับการอัปเดตหลังจากผู้เล่นทำการเดิน ส่วนสองบรรทัดแรกในฟังก์ชัน Board ที่เรียกใช้ useState นั้น ควรถูกลบออกไป
+
+```jsx
+function Board({ xIsNext, squares, onPlay }) {
+  function handleClick(i) {
+    //...
+  }
+  // ...
+}
+```
+
+ตอนนี้แทนที่การเรียกใช้ `setSquares` และ `setXIsNext` ในฟังก์ชัน `handleClick` ในคอมโพเนนต์ `Board` ด้วยการเรียกฟังก์ชัน `onPlay` ใหม่เพียงครั้งเดียว ทำให้คอมโพเนนต์ `Game` สามารถอัปเดตคอมโพเนนต์ `Board` เมื่อผู้ใช้คลิกบนช่องสี่เหลี่ยม
+
+```jsx
+function Board({ xIsNext, squares, onPlay }) {
+  function handleClick(i) {
+    if (calculateWinner(squares) || squares[i]) {
+      return;
+    }
+    const nextSquares = squares.slice();
+    if (xIsNext) {
+      nextSquares[i] = "X";
+    } else {
+      nextSquares[i] = "O";
+    }
+    onPlay(nextSquares);
+  }
+  //...
+}
+```
+
+คอมโพเนนต์ `Board` ได้รับการควบคุมอย่างสมบูรณ์โดย props ที่ถูกส่งไปโดยคอมโพเนนต์ `Game` คุณจำเป็นต้องสร้างฟังก์ชัน `handlePlay` ในคอมโพเนนต์ `Game` เพื่อให้เกมสามารถทำงานได้อีกครั้ง
+
+`handlePlay` ควรทำอะไรเมื่อถูกเรียกใช้งาน? จำไว้ว่า Board เคยเรียก `setSquares` พร้อมกับอาร์เรย์ที่ได้รับการอัปเดต; แต่ตอนนี้มันส่งอาร์เรย์ `squares` ที่ได้รับการอัปเดตไปยัง `onPlay`.
+
+The handlePlay function needs to update Game’s state to trigger a re-render, but you don’t have a setSquares function that you can call any more—you’re now using the history state variable to store this information. You’ll want to update history by appending the updated squares array as a new history entry. You also want to toggle xIsNext, just as Board used to do:
+
