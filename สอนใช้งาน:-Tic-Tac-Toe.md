@@ -1494,5 +1494,214 @@ function calculateWinner(squares) {
 
 เนื่องจากคุณได้บันทึกประวัติการเล่นเกมเอ็กซ์โอ แล้ว คุณสามารถแสดงรายการของการเดินเกมที่ผ่านมาให้ผู้เล่นดูได้แล้ว
 
-React elements like <button> are regular JavaScript objects; you can pass them around in your application. To render multiple items in React, you can use an array of React elements.
+องค์ประกอบของ React เช่น `<button>` จริงๆ แล้วก็เป็นอ็อบเจ็กต์ของ JavaScript ธรรมดา ที่คุณสามารถนำไปใช้ในโปรแกรมของคุณได้ และถ้าคุณต้องการแสดงหลายๆ องค์ประกอบใน React, คุณสามารถใช้อาร์เรย์ (หรือ "รายการ") ขององค์ประกอบ React ในการแสดงผลได้.
 
+คุณมีอาร์เรย์ (หรือว่า "ลิสต์") ที่เก็บประวัติการเดินเกม (history) ไว้ในสถานะ (state) ของโปรแกรมคุณ ตอนนี้ งานที่คุณต้องทำคือการเปลี่ยนลิสต์นี้จากข้อมูลปกติเป็นองค์ประกอบ React (ที่ใช้ในการสร้าง UI หรือ "หน้าตา" ของโปรแกรม) วิธีการทำใน JavaScript คือการใช้ฟังก์ชันที่ชื่อว่า [`map`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map) ในการแปลงแต่ละข้อมูลในลิสต์เดิมเป็นรูปแบบใหม่ที่คุณต้องการ.
+
+```jsx
+[1, 2, 3].map((x) => x * 2) // [2, 4, 6]
+```
+
+คุณจะใช้ฟังก์ชัน `map` เพื่อเปลี่ยนประวัติการเดินเกม (`history`) ของคุณให้กลายเป็นองค์ประกอบของ React ซึ่งทำหน้าที่เป็นปุ่มบนหน้าจอ จากนั้นคุณจะแสดงรายการของปุ่มที่เมื่อผู้เล่นคลิก จะสามารถ"กระโดด" กลับไปยังรอบของเกมในอดีต คุณจะทำการ `map` ตามประวัติเดิน (`history`) นี้ในส่วนของคอมโพเนนท์ Game ในโปรแกรมของคุณ.
+
+```jsx
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const currentSquares = history[history.length - 1];
+
+  function handlePlay(nextSquares) {
+    setHistory([...history, nextSquares]);
+    setXIsNext(!xIsNext);
+  }
+
+  function jumpTo(nextMove) {
+    // TODO
+  }
+
+  const moves = history.map((squares, move) => {
+    let description;
+    if (move > 0) {
+      description = 'Go to move #' + move;
+    } else {
+      description = 'Go to game start';
+    }
+    return (
+      <li>
+        <button onClick={() => jumpTo(move)}>{description}</button>
+      </li>
+    );
+  });
+
+  return (
+    <div className="game">
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+      </div>
+      <div className="game-info">
+        <ol>{moves}</ol>
+      </div>
+    </div>
+  );
+}
+```
+
+คุณสามารถดูว่าโค้ดของคุณควรจะเป็นอย่างไรจากตัวอย่างที่แสดงให้ดู แต่คุณควรจะสังเกตว่า จะมีข้อผิดพลาดปรากฏขึ้นในคอนโซลของเครื่องมือสำหรับนักพัฒนา (developer tools console) ที่บอกว่า "คำเตือน: ทุกๆ องค์ประกอบในลิสต์หรือตัวควบคุม (array or iterator) ควรจะมีคุณสมบัติ 'key' ที่ไม่ซ้ำกัน โปรดตรวจสอบวิธีการแสดงผล (render method) ของ `Game`" คุณจะแก้ไขปัญหานี้ในขั้นตอนถัดไป.
+
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+import { useState } from 'react';
+
+function Square({ value, onSquareClick }) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+
+function Board({ xIsNext, squares, onPlay }) {
+  function handleClick(i) {
+    if (calculateWinner(squares) || squares[i]) {
+      return;
+    }
+    const nextSquares = squares.slice();
+    if (xIsNext) {
+      nextSquares[i] = 'X';
+    } else {
+      nextSquares[i] = 'O';
+    }
+    onPlay(nextSquares);
+  }
+
+  const winner = calculateWinner(squares);
+  let status;
+  if (winner) {
+    status = 'Winner: ' + winner;
+  } else {
+    status = 'Next player: ' + (xIsNext ? 'X' : 'O');
+  }
+
+  return (
+    <>
+      <div className="status">{status}</div>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+    </>
+  );
+}
+
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const currentSquares = history[history.length - 1];
+
+  function handlePlay(nextSquares) {
+    setHistory([...history, nextSquares]);
+    setXIsNext(!xIsNext);
+  }
+
+  function jumpTo(nextMove) {
+    // TODO
+  }
+
+  const moves = history.map((squares, move) => {
+    let description;
+    if (move > 0) {
+      description = 'Go to move #' + move;
+    } else {
+      description = 'Go to game start';
+    }
+    return (
+      <li>
+        <button onClick={() => jumpTo(move)}>{description}</button>
+      </li>
+    );
+  });
+
+  return (
+    <div className="game">
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+      </div>
+      <div className="game-info">
+        <ol>{moves}</ol>
+      </div>
+    </div>
+  );
+}
+
+function calculateWinner(squares) {
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const [a, b, c] = lines[i];
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return squares[a];
+    }
+  }
+  return null;
+}
+
+
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/2a882a18-028e-4a2f-8c9a-078cb2cd0ac1">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/n8uf4l?file=/App.js&utm_medium=sandpack)
+
+เมื่อคุณทำการวนลูปด้วยฟังก์ชัน `map` บนอาร์เรย์ `history` อาร์กิวเมนต์ `squares` จะยึดตามทุก-ทุกสมาชิกในอาร์เรย์ `history` ในขณะที่อาร์กิวเมนต์ `move` จะนับเป็นตัวเลขแทนลำดับหรือดัชนีของอาร์เรย์ อย่างเช่น `0`, `1`, `2`, ... เป็นต้น ปกติแล้ว คุณอาจจะต้องการสมาชิกของอาร์เรย์ แต่สำหรับงานนี้คือการสร้างรายการของขั้นตอนการเล่น คุณต้องการเฉพาะดัชนีเท่านั้นเพื่อแทนขั้นตอนนั้นๆ
+
+สำหรับทุกๆ ขั้นตอนในประวัติการเล่นเกมฟิกเซ็ตโต, คุณจะสร้างรายการ `<li>` ที่มีปุ่ม `<button>` อยู่ข้างใน และปุ่มนี้จะมีตัวจัดการเหตุการณ์ `onClick` ที่จะเรียกฟังก์ชันที่ชื่อว่า `jumpTo` (ซึ่งคุณยังไม่ได้สร้างขึ้นมาในขณะนี้)
+
+ในตอนนี้ คุณจะเห็นรายการแสดงขั้นตอนที่ผู้เล่นทำการเดินเกม แต่ในเครื่องมือสำหรับนักพัฒนา (developer tools) จะมีข้อผิดพลาดเกี่ยวกับ "key" ปรากฏขึ้น มาทำความเข้าใจเกี่ยวกับความหมายของข้อผิดพลาดเรื่อง "key" นี้กันครับ
+
+## Picking a key
+
+เมื่อคุณแสดงรายการออกมาบนหน้าจอ ซอฟต์แวร์ React จะจดจำข้อมูลของแต่ละรายการที่แสดง แล้วเมื่อคุณทำการเปลี่ยนแปลงรายการนี้ ไม่ว่าจะเป็นการเพิ่ม ลบ จัดเรียงใหม่ หรืออัปเดตรายการ React จะต้องทำการตรวจสอบว่าสิ่งที่เปลี่ยนแปลงคืออะไร
+
+ลองนึกภาพการเปลี่ยนจาก
+
+```jsx
+<li>Alexa: 7 tasks left</li>
+<li>Ben: 5 tasks left</li>
+```
+
+ไปเป็น
+
+```jsx
+<li>Ben: 9 tasks left</li>
+<li>Claudia: 8 tasks left</li>
+<li>Alexa: 5 tasks left</li>
+```
+
+In addition to the updated counts, a human reading this would probably say that you swapped Alexa and Ben’s ordering and inserted Claudia between Alexa and Ben. However, React is a computer program and can’t know what you intended, so you need to specify a key property for each list item to differentiate each list item from its siblings. If your data was from a database, Alexa, Ben, and Claudia’s database IDs could be used as keys.
