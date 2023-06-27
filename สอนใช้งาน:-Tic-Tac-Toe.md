@@ -1360,5 +1360,19 @@ function Board({ xIsNext, squares, onPlay }) {
 
 `handlePlay` ควรทำอะไรเมื่อถูกเรียกใช้งาน? จำไว้ว่า Board เคยเรียก `setSquares` พร้อมกับอาร์เรย์ที่ได้รับการอัปเดต; แต่ตอนนี้มันส่งอาร์เรย์ `squares` ที่ได้รับการอัปเดตไปยัง `onPlay`.
 
-The handlePlay function needs to update Game’s state to trigger a re-render, but you don’t have a setSquares function that you can call any more—you’re now using the history state variable to store this information. You’ll want to update history by appending the updated squares array as a new history entry. You also want to toggle xIsNext, just as Board used to do:
+ฟังก์ชัน `handlePlay` จำเป็นต้องอัปเดตสถานะของ `Game` เพื่อทำการเรนเดอร์ใหม่ แต่คุณไม่มีฟังก์ชัน `setSquares` ที่คุณสามารถเรียกใช้ได้เพราะคุณใช้ตัวแปรสถานะ `history` เพื่อเก็บข้อมูลนี้ คุณต้องการอัปเดต `history` โดยการเพิ่มอาร์เรย์ `squares` ที่ได้รับการอัปเดตเป็นรายการประวัติใหม่ คุณยังต้องการสลับ `xIsNext` เช่นเดียวกับที่ Board ทำ:
 
+```jsx
+export default function Game() {
+  //...
+  function handlePlay(nextSquares) {
+    setHistory([...history, nextSquares]);
+    setXIsNext(!xIsNext);
+  }
+  //...
+}
+```
+
+`[...history, nextSquares]` คือคำสั่งที่ใช้สร้างอาร์เรย์ใหม่โดยรวมทุกรายการที่มีอยู่ใน `history` แล้วตามด้วย `nextSquares` ต่อท้าย. [สัญลักษณ์ "..."](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax) ที่ใช้กับ `history` คือการเอาทุกรายการที่อยู่ใน "history" มาใส่ในอาร์เรย์ใหม่ที่สร้างขึ้น.
+
+For example, if history is [[null,null,null], ["X",null,null]] and nextSquares is ["X",null,"O"], then the new [...history, nextSquares] array will be [[null,null,null], ["X",null,null], ["X",null,"O"]].
