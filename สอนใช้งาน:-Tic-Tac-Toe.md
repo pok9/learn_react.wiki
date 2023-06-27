@@ -1375,4 +1375,124 @@ export default function Game() {
 
 `[...history, nextSquares]` คือคำสั่งที่ใช้สร้างอาร์เรย์ใหม่โดยรวมทุกรายการที่มีอยู่ใน `history` แล้วตามด้วย `nextSquares` ต่อท้าย. [สัญลักษณ์ "..."](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax) ที่ใช้กับ `history` คือการเอาทุกรายการที่อยู่ใน "history" มาใส่ในอาร์เรย์ใหม่ที่สร้างขึ้น.
 
-For example, if history is [[null,null,null], ["X",null,null]] and nextSquares is ["X",null,"O"], then the new [...history, nextSquares] array will be [[null,null,null], ["X",null,null], ["X",null,"O"]].
+ตัวอย่างเช่น ถ้า `history` คือ `[[null,null,null], ["X",null,null]]` และ `nextSquares` คือ `["X",null,"O"]`, อาร์เรย์ใหม่จาก `[...history, nextSquares]` จะกลายเป็น `[[null,null,null], ["X",null,null], ["X",null,"O"]]`.
+
+ณ ขั้นตอนนี้ คุณได้ย้ายสถานะ (state) ที่อยู่ในคอมโพเนนต์เกม `(Game component)` และผู้ใช้ (UI) สามารถใช้งานได้เต็มรูปแบบ เช่นเดียวกับก่อนที่คุณจะปรับแก้ไขโค้ด ดังนั้น โค้ดที่คุณทำอยู่น่าจะเหมือนกับตัวอย่างที่ถูกแสดงในที่นี่:
+
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+import { useState } from 'react';
+
+function Square({ value, onSquareClick }) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+
+function Board({ xIsNext, squares, onPlay }) {
+  function handleClick(i) {
+    if (calculateWinner(squares) || squares[i]) {
+      return;
+    }
+    const nextSquares = squares.slice();
+    if (xIsNext) {
+      nextSquares[i] = 'X';
+    } else {
+      nextSquares[i] = 'O';
+    }
+    onPlay(nextSquares);
+  }
+
+  const winner = calculateWinner(squares);
+  let status;
+  if (winner) {
+    status = 'Winner: ' + winner;
+  } else {
+    status = 'Next player: ' + (xIsNext ? 'X' : 'O');
+  }
+
+  return (
+    <>
+      <div className="status">{status}</div>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+    </>
+  );
+}
+
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const currentSquares = history[history.length - 1];
+
+  function handlePlay(nextSquares) {
+    setHistory([...history, nextSquares]);
+    setXIsNext(!xIsNext);
+  }
+
+  return (
+    <div className="game">
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+      </div>
+      <div className="game-info">
+        <ol>{/*TODO*/}</ol>
+      </div>
+    </div>
+  );
+}
+
+function calculateWinner(squares) {
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const [a, b, c] = lines[i];
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return squares[a];
+    }
+  }
+  return null;
+}
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/337ca3c1-bdb1-4db3-ac3b-940c76c49166">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/wxdz6z?file=%2FApp.js&utm_medium=sandpack)
+
+## แสดงการเล่นที่ผ่านมา
+
+เนื่องจากคุณได้บันทึกประวัติการเล่นเกมเอ็กซ์โอ แล้ว คุณสามารถแสดงรายการของการเดินเกมที่ผ่านมาให้ผู้เล่นดูได้แล้ว
+
+React elements like <button> are regular JavaScript objects; you can pass them around in your application. To render multiple items in React, you can use an array of React elements.
+
