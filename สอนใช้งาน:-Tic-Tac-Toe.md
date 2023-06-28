@@ -1704,4 +1704,186 @@ function calculateWinner(squares) {
 <li>Alexa: 5 tasks left</li>
 ```
 
-In addition to the updated counts, a human reading this would probably say that you swapped Alexa and Ben’s ordering and inserted Claudia between Alexa and Ben. However, React is a computer program and can’t know what you intended, so you need to specify a key property for each list item to differentiate each list item from its siblings. If your data was from a database, Alexa, Ben, and Claudia’s database IDs could be used as keys.
+เพิ่มเติมจากการนับที่มีการอัปเดต, หากมีคนจริงอ่านสิ่งนี้ คงคาดเดาได้ว่าคุณได้เปลี่ยนลำดับของ Alexa และ Ben และแทรก Claudia ไว้ระหว่าง Alexa และ Ben อย่างไรก็ตาม, React เป็นโปรแกรมคอมพิวเตอร์ และไม่สามารถทราบว่าคุณตั้งใจทำอะไร ดังนั้นคุณต้องกำหนดคุณสมบัติที่เรียกว่า 'key' สำหรับแต่ละรายการในรายการ เพื่อแยกแยะรายการนั้นๆจากรายการอื่นๆที่อยู่ในชุดเดียวกัน ถ้าข้อมูลของคุณมาจากฐานข้อมูล รหัสฐานข้อมูลของ Alexa, Ben และ Claudia สามารถใช้เป็น 'keys' ได้.
+
+```jsx
+<li key={user.id}>
+  {user.name}: {user.taskCount} tasks left
+</li>
+```
+
+เมื่อมีการเรนเดอร์รายการใหม่, React จะนำ 'key' ของแต่ละรายการแล้วไปค้นในรายการที่เคยมีก่อนหน้า เพื่อหา 'key' ที่ตรงกัน ถ้ารายการใหม่มี 'key' ที่ไม่เคยมีอยู่ในรายการเดิม React จะสร้างคอมโพเนนท์ใหม่ ถ้ารายการใหม่ไม่มี 'key' ที่เคยมีอยู่ในรายการเดิม React จะทำการลบคอมโพเนนท์เดิมนั้นทิ้ง แต่ถ้า 'key' ของทั้งสองรายการเหมือนกัน คอมโพเนนท์ที่สอดคล้องกับ 'key' นั้นจะถูกย้ายไปยังตำแหน่งที่ตรงกับรายการใหม่.
+
+'Key' บอก React ว่าแต่ละคอมโพเนนท์นั้นคืออะไร ทำให้ React สามารถรักษาสถานะ (state) ของคอมโพเนนท์นั้นได้ ในระหว่างการเรนเดอร์ใหม่ ถ้า 'key' ของคอมโพเนนท์มีการเปลี่ยนแปลง คอมโพเนนท์นั้นจะถูกทำลายและสร้างขึ้นมาใหม่ พร้อมด้วยสถานะ (state) ใหม่.
+
+`Key` คือคุณสมบัติที่ถูกกำหนดให้เฉพาะใน React หลังจากที่สร้าง element, React จะดึง `key` นี้ออกมาแล้วเก็บไว้ใน element ที่สร้างขึ้น แม้ว่า `key` อาจดูเหมือนถูกส่งผ่านไปเป็นส่วนหนึ่งของ props แต่จริงๆ แล้ว React จะใช้ `key` นี้อย่างอัตโนมัติเพื่อตัดสินว่าควรจะปรับปรุง components ไหนบ้าง และไม่มีทางที่ component จะสามารถทราบได้ว่า `key` ที่สร้างโดย component ระดับบนคืออะไร.
+
+แนะนำให้คุณจัดการ 'key' ที่เหมาะสมเสมอเมื่อคุณสร้างรายการที่เปลี่ยนแปลงได้ ถ้าคุณไม่มี 'key' ที่เหมาะสม คุณอาจต้องคิดถึงวิธีการปรับโครงสร้างข้อมูลของคุณเพื่อที่จะมี 'key' ที่ตรงตามความต้องการ.
+
+ถ้าคุณไม่ได้กำหนด 'key' สำหรับคอมโพเนนต์ใน React, ระบบจะแสดงข้อผิดพลาดและจะใช้ลำดับของ array (index) เป็น 'key' โดยอัตโนมัติ การใช้ลำดับของ array เป็น 'key' นั้นจะเป็นปัญหาเมื่อคุณต้องการเปลี่ยนการจัดเรียงของรายการ หรือเพิ่ม/ลบรายการ
+
+ตัวอย่างเช่น ถ้าคุณระบุ `key={i}` (ที่นี่ 'i' คือ index ของ array) เพื่อไม่ให้แสดงข้อผิดพลาด แต่วิธีนี้ก็ยังมีปัญหาเหมือนกับการใช้ลำดับของ array เป็น 'key' ดังนั้น ไม่แนะนำให้ทำแบบนี้ในสถานการณ์ทั่วไป
+
+
+'key' ใน React ไม่จำเป็นต้องเป็นที่เดียวทั่วโลกหมายความว่า 'key' ไม่จำเป็นต้องไม่ซ้ำกันในทุกคอมโพเนนต์ทั่วโปรแกรม แต่มันจำเป็นต้องไม่ซ้ำกันเฉพาะภายในคอมโพเนนต์ที่เดียวกัน หรือคอมโพเนนต์ที่อยู่ในลำดับเดียวกัน (พี่น้อง) เท่านั้น นั่นคือ ถ้าคุณมีสองคอมโพเนนต์ที่ต่างกันอยู่ภายในคอมโพเนนต์เดียวกัน แต่ละคอมโพเนนต์นั้นจำเป็นต้องมี 'key' ที่ไม่ซ้ำกัน
+
+## Implementing time travel 
+
+"tic-tac-toe" คือเกมที่เราเรียกว่า "เกม O-X" โดยปกติเราจะวาดกริด 3x3 แล้วสลับกันวาด O และ X จนกว่าจะมีฝ่ายใดฝ่ายหนึ่งวาดได้เป็นแนวตรง แนวนอน หรือแนวทแยง 3 ตัวจะชนะ ในบริบทนี้ หมายถึงแต่ละขั้นตอนของการวาด O และ X ที่เกิดขึ้น ซึ่งจะมีลำดับที่ไม่เปลี่ยนแปลง จึงสามารถใช้ลำดับขั้นตอนนั้นเป็นคีย์ได้
+
+ในฟังก์ชัน `Game`, คุณสามารถเพิ่ม `key` ได้โดยใช้ `<li key={move}>` แล้วถ้าคุณโหลดเกมที่แสดงผลใหม่, ข้อผิดพลาด(warning) "key" ของ React ควรจะหายไป
+
+```jsx
+const moves = history.map((squares, move) => {
+  //...
+  return (
+    <li key={move}>
+      <button onClick={() => jumpTo(move)}>{description}</button>
+    </li>
+  );
+});
+```
+
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+import { useState } from 'react';
+
+function Square({ value, onSquareClick }) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+
+function Board({ xIsNext, squares, onPlay }) {
+  function handleClick(i) {
+    if (calculateWinner(squares) || squares[i]) {
+      return;
+    }
+    const nextSquares = squares.slice();
+    if (xIsNext) {
+      nextSquares[i] = 'X';
+    } else {
+      nextSquares[i] = 'O';
+    }
+    onPlay(nextSquares);
+  }
+
+  const winner = calculateWinner(squares);
+  let status;
+  if (winner) {
+    status = 'Winner: ' + winner;
+  } else {
+    status = 'Next player: ' + (xIsNext ? 'X' : 'O');
+  }
+
+  return (
+    <>
+      <div className="status">{status}</div>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+    </>
+  );
+}
+
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const currentSquares = history[history.length - 1];
+
+  function handlePlay(nextSquares) {
+    setHistory([...history, nextSquares]);
+    setXIsNext(!xIsNext);
+  }
+
+  function jumpTo(nextMove) {
+    // TODO
+  }
+
+  const moves = history.map((squares, move) => {
+    let description;
+    if (move > 0) {
+      description = 'Go to move #' + move;
+    } else {
+      description = 'Go to game start';
+    }
+    return (
+      <li key={move}>
+        <button onClick={() => jumpTo(move)}>{description}</button>
+      </li>
+    );
+  });
+
+  return (
+    <div className="game">
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+      </div>
+      <div className="game-info">
+        <ol>{moves}</ol>
+      </div>
+    </div>
+  );
+}
+
+function calculateWinner(squares) {
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const [a, b, c] = lines[i];
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return squares[a];
+    }
+  }
+  return null;
+}
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/7ed54896-486f-406f-bd5a-957bdf5d3b0e">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/h9hxyv?file=%2FApp.js&utm_medium=sandpack)
+
+ก่อนที่คุณจะสามารถสร้างฟังก์ชัน `jumpTo` ซึ่งทำหน้าที่ให้เราสามารถกลับไปยังขั้นตอนที่ผ่านมาได้ในเกม, คุณจำเป็นต้องเพิ่มความสามารถในส่วนคอมโพเนนต์ `Game` ที่จะจดจำขั้นตอนที่ผู้เล่นกำลังดูอยู่ วิธีการทำนี้คือ สร้างตัวแปรสถานะใหม่ขึ้นมาชื่อว่า `currentMove` และตั้งค่าเริ่มต้นให้เป็น 0:
+
+```jsx
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const [currentMove, setCurrentMove] = useState(0);
+  const currentSquares = history[history.length - 1];
+  //...
+}
+```
+
+Next, update the jumpTo function inside Game to update that currentMove. You’ll also set xIsNext to true if the number that you’re changing currentMove to is even.
+
