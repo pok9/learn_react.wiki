@@ -1885,5 +1885,44 @@ export default function Game() {
 }
 ```
 
-Next, update the jumpTo function inside Game to update that currentMove. You’ll also set xIsNext to true if the number that you’re changing currentMove to is even.
+ต่อจากนั้น คุณควรทำการอัพเดทฟังก์ชัน `jumpTo` ภายในคอมโพเนนต์ `Game` ให้สามารถปรับปรุง `currentMove` นั่นคือ คุณจะตั้งค่า `xIsNext` เป็น `true` ถ้าหากค่าที่คุณจะเปลี่ยน `currentMove` เป็นเป็นจำนวนคู่
+
+```jsx
+export default function Game() {
+  // ...
+  function jumpTo(nextMove) {
+    setCurrentMove(nextMove);
+    setXIsNext(nextMove % 2 === 0);
+  }
+  //...
+}
+```
+
+คุณจะทำการเปลี่ยนแปลงสองจุดในฟังก์ชัน `handlePlay` ของคอมโพเนนต์ `Game` ซึ่งจะถูกเรียกขึ้นเมื่อคุณคลิกที่ช่องว่างใดช่องว่างหนึ่ง
+
+* ในกรณีที่คุณ "ย้อนกลับไปในอดีต" แล้วทำการเดินใหม่จากจุดนั้น คุณจะต้องการเก็บประวัติเฉพาะถึงจุดนั้นเท่านั้น แทนที่จะเพิ่ม `nextSquares` หลังจากทุกรายการใน `history` (โดยใช้ spread syntax `...`), คุณจะเพิ่มมันหลังจากทุกรายการใน `history.slice(0, currentMove + 1)` ซึ่งหมายความว่าคุณจะเก็บเฉพาะส่วนนั้นของประวัติเก่า.
+* ทุกครั้งที่ทำการเดิน คุณจำเป็นต้องปรับปรุง `currentMove` ให้ชี้ไปยังรายการประวัติที่ล่าสุด.
+
+```jsx
+function handlePlay(nextSquares) {
+  const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
+  setHistory(nextHistory);
+  setCurrentMove(nextHistory.length - 1);
+  setXIsNext(!xIsNext);
+}
+```
+
+สุดท้ายนี้, คุณจะแก้ไขคอมโพเนนต์ Game ให้แสดงผลเดินที่เลือกในปัจจุบัน, แทนที่จะแสดงผลเดินที่สุดท้ายเสมอ:
+
+```jsx
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const [currentMove, setCurrentMove] = useState(0);
+  const currentSquares = history[currentMove];
+
+  // ...
+}
+```
+เมื่อคุณคลิกที่ขั้นตอนเก่าใด ๆ ที่เคยเล่นในเกม ")-O" หน้าจอเกมจะทำการเปลี่ยนแปลงไปยังสถานะที่เกิดขึ้นหลังจากการเดินขั้นตอนนั้นทันที นั่นคือ คุณจะเห็นบอร์ดเกมแสดงผลว่าหลังจากขั้นตอนนั้น ๆ ที่คุณเลือก บอร์ดเกมมีรูปแบบหรือสถานะเป็นอย่างไรบ้าง.
 
