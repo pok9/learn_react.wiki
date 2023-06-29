@@ -1926,3 +1926,4 @@ export default function Game() {
 ```
 เมื่อคุณคลิกที่ขั้นตอนเก่าใด ๆ ที่เคยเล่นในเกม ")-O" หน้าจอเกมจะทำการเปลี่ยนแปลงไปยังสถานะที่เกิดขึ้นหลังจากการเดินขั้นตอนนั้นทันที นั่นคือ คุณจะเห็นบอร์ดเกมแสดงผลว่าหลังจากขั้นตอนนั้น ๆ ที่คุณเลือก บอร์ดเกมมีรูปแบบหรือสถานะเป็นอย่างไรบ้าง.
 
+If you click on any step in the game’s history, the tic-tac-toe board should immediately update to show what the board looked like after that step occurred. ทำแล้วทำอันข้างล่างต่อเลยที่จะก็อป table มา
