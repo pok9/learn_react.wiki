@@ -1926,4 +1926,322 @@ export default function Game() {
 ```
 เมื่อคุณคลิกที่ขั้นตอนเก่าใด ๆ ที่เคยเล่นในเกม ")-O" หน้าจอเกมจะทำการเปลี่ยนแปลงไปยังสถานะที่เกิดขึ้นหลังจากการเดินขั้นตอนนั้นทันที นั่นคือ คุณจะเห็นบอร์ดเกมแสดงผลว่าหลังจากขั้นตอนนั้น ๆ ที่คุณเลือก บอร์ดเกมมีรูปแบบหรือสถานะเป็นอย่างไรบ้าง.
 
-If you click on any step in the game’s history, the tic-tac-toe board should immediately update to show what the board looked like after that step occurred. ทำแล้วทำอันข้างล่างต่อเลยที่จะก็อป table มา
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+import { useState } from 'react';
+
+function Square({value, onSquareClick}) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+
+function Board({ xIsNext, squares, onPlay }) {
+  function handleClick(i) {
+    if (calculateWinner(squares) || squares[i]) {
+      return;
+    }
+    const nextSquares = squares.slice();
+    if (xIsNext) {
+      nextSquares[i] = 'X';
+    } else {
+      nextSquares[i] = 'O';
+    }
+    onPlay(nextSquares);
+  }
+
+  const winner = calculateWinner(squares);
+  let status;
+  if (winner) {
+    status = 'Winner: ' + winner;
+  } else {
+    status = 'Next player: ' + (xIsNext ? 'X' : 'O');
+  }
+
+  return (
+    <>
+      <div className="status">{status}</div>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+    </>
+  );
+}
+
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const [currentMove, setCurrentMove] = useState(0);
+  const currentSquares = history[currentMove];
+
+  function handlePlay(nextSquares) {
+    const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
+    setHistory(nextHistory);
+    setCurrentMove(nextHistory.length - 1);
+    setXIsNext(!xIsNext);
+  }
+
+  function jumpTo(nextMove) {
+    setCurrentMove(nextMove);
+    setXIsNext(nextMove % 2 === 0);
+  }
+
+  const moves = history.map((squares, move) => {
+    let description;
+    if (move > 0) {
+      description = 'Go to move #' + move;
+    } else {
+      description = 'Go to game start';
+    }
+    return (
+      <li key={move}>
+        <button onClick={() => jumpTo(move)}>{description}</button>
+      </li>
+    );
+  });
+
+  return (
+    <div className="game">
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+      </div>
+      <div className="game-info">
+        <ol>{moves}</ol>
+      </div>
+    </div>
+  );
+}
+
+function calculateWinner(squares) {
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const [a, b, c] = lines[i];
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return squares[a];
+    }
+  }
+  return null;
+}
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/5df38b3e-559d-4fbb-b98f-237e0b0aa65c">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/8ykigd?file=%2FApp.js&utm_medium=sandpack)
+
+## การล้างข้อมูลขั้นสุดท้าย
+
+ถ้าคุณมองโค้ดอย่างใกล้ชิด, คุณอาจจะสังเกตว่า `xIsNext จะเท่ากับ true` เมื่อ `currentMove` เป็นเลขคู่ และ `xIsNext จะเท่ากับ false` เมื่อ `currentMove` เป็นเลขคี่ หมายความว่าถ้าคุณทราบค่าของ `currentMove`, คุณก็สามารถรู้ค่าของ `xIsNext` ได้เสมอ.
+
+โปรแกรมเมอร์ส่วนใหญ่จะพยายามหลีกเลี่ยงการเก็บข้อมูลซ้ำในสถานะของโปรแกรม (state). ข้อมูลซ้ำๆนี้อาจทำให้เกิดข้อผิดพลาดและทำให้โค้ดยากต่อการเข้าใจ. 
+
+ในกรณีนี้, `xIsNext` และ `currentMove` คือข้อมูลที่ซ้ำกัน. คุณสามารถคำนวณค่า `xIsNext` จาก `currentMove` ได้ (ถ้า `currentMove` เป็นเลขคู่, `xIsNext` คือ true; ถ้าเป็นเลขคี่, `xIsNext` คือ false) ดังนั้น, คุณไม่จำเป็นต้องเก็บ `xIsNext` เป็นสถานะที่แยกจากกันใน `Game`. 
+
+คำแนะนำคือ คุณควรปรับโค้ดในส่วน `Game` ให้ไม่เก็บ `xIsNext` เป็น state variable แยกต่างหาก แต่ให้คำนวณค่า `xIsNext` จาก `currentMove` แทน.
+
+```jsx
+export default function Game() {
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const [currentMove, setCurrentMove] = useState(0);
+  const xIsNext = currentMove % 2 === 0;
+  const currentSquares = history[currentMove];
+
+  function handlePlay(nextSquares) {
+    const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
+    setHistory(nextHistory);
+    setCurrentMove(nextHistory.length - 1);
+  }
+
+  function jumpTo(nextMove) {
+    setCurrentMove(nextMove);
+  }
+  // ...
+}
+```
+
+ตอนนี้คุณไม่จำเป็นต้องประกาศ `xIsNext` ใน state หรือเรียกใช้ `setXIsNext` อีกต่อไป เพราะเราได้ทำการปรับโค้ดให้คำนวณค่า `xIsNext` จาก `currentMove` แทน ดังนั้น, ค่า `xIsNext` จะไม่มีโอกาสไม่สอดคล้องกับ `currentMove` แม้ว่าคุณจะทำความผิดพลาดขณะเขียนโค้ดของ components ของคุณ 
+
+กล่าวอีกนัยหนึ่ง, การทำแบบนี้จะช่วยป้องกันปัญหาที่เกิดจากข้อมูลไม่สอดคล้องกันระหว่าง `xIsNext` และ `currentMove`, ทำให้โค้ดของคุณมีความน่าเชื่อถือและง่ายต่อการดูแลรักษามากขึ้น.
+
+## Wrapping up
+
+ยินดีด้วย! คุณได้สร้างเกม X-O ที่:
+* ให้คุณเล่น X-O
+* แสดงเมื่อผู้เล่นชนะเกม,
+* เก็บประวัติของเกมขณะที่เกมกำลังดำเนินไป,
+* อนุญาตให้ผู้เล่นตรวจสอบประวัติของเกมและดูเวอร์ชันก่อนหน้าของบอร์ดเกม.
+
+งานดีมาก! เราหวังว่าคุณจะรู้สึกว่าตอนนี้คุณมีความเข้าใจที่ดีเกี่ยวกับการทำงานของ React.
+
+ตรวจสอบผลสุดท้ายที่นี่:
+
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+import { useState } from 'react';
+
+function Square({ value, onSquareClick }) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
+}
+
+function Board({ xIsNext, squares, onPlay }) {
+  function handleClick(i) {
+    if (calculateWinner(squares) || squares[i]) {
+      return;
+    }
+    const nextSquares = squares.slice();
+    if (xIsNext) {
+      nextSquares[i] = 'X';
+    } else {
+      nextSquares[i] = 'O';
+    }
+    onPlay(nextSquares);
+  }
+
+  const winner = calculateWinner(squares);
+  let status;
+  if (winner) {
+    status = 'Winner: ' + winner;
+  } else {
+    status = 'Next player: ' + (xIsNext ? 'X' : 'O');
+  }
+
+  return (
+    <>
+      <div className="status">{status}</div>
+      <div className="board-row">
+        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+    </>
+  );
+}
+
+export default function Game() {
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const [currentMove, setCurrentMove] = useState(0);
+  const xIsNext = currentMove % 2 === 0;
+  const currentSquares = history[currentMove];
+
+  function handlePlay(nextSquares) {
+    const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
+    setHistory(nextHistory);
+    setCurrentMove(nextHistory.length - 1);
+  }
+
+  function jumpTo(nextMove) {
+    setCurrentMove(nextMove);
+  }
+
+  const moves = history.map((squares, move) => {
+    let description;
+    if (move > 0) {
+      description = 'Go to move #' + move;
+    } else {
+      description = 'Go to game start';
+    }
+    return (
+      <li key={move}>
+        <button onClick={() => jumpTo(move)}>{description}</button>
+      </li>
+    );
+  });
+
+  return (
+    <div className="game">
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+      </div>
+      <div className="game-info">
+        <ol>{moves}</ol>
+      </div>
+    </div>
+  );
+}
+
+function calculateWinner(squares) {
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const [a, b, c] = lines[i];
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return squares[a];
+    }
+  }
+  return null;
+}
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/2640eb55-07a7-4a08-ba75-994df006cbd7">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/8ykigd?file=%2FApp.js&utm_medium=sandpack)
+
+ถ้าคุณมีเวลาว่างหรือต้องการฝึกทักษะ React ใหม่ของคุณ นี่คือข้อเสนอแนะบางอย่างที่คุณสามารถทำเพื่อปรับปรุงเกม X-O ของคุณ ซึ่งเรียงตามความยากจากน้อยไปมาก:
+
+1. ถ้าเป็นตาของคุณเดิน ให้โชว์ “You are at move #…” แทนปุ่ม(เปลี่ยนจาก Go to move #...)
+2. เขียนโค้ดใหม่สำหรับ `Board` โดยใช้ loop สองรอบเพื่อสร้างช่องที่ต้องการ แทนที่จะเขียนโค้ดแบบ (hardcoding) ลงไป. แทนที่จะเขียนโค้ดสร้างแต่ละช่อง (squares) ในเกม X-O โดยตรง, คุณสามารถใช้ (loops) สองรอบเพื่อสร้างช่องทั้งหมด. วิธีนี้จะทำให้โค้ดของคุณมีความยืดหยุ่นและง่ายต่อการจัดการมากขึ้น.
+3. เพิ่มปุ่มสลับ (toggle button) ที่ช่วยให้คุณเรียงลำดับการเดินในเกม X-O ได้ ไม่ว่าจะเป็นลำดับจากน้อยไปมาก (ascending) หรือจากมากไปน้อย (descending). ในที่นี่, คุณจะเพิ่มปุ่มในแอปพลิเคชัน React ของคุณ ซึ่งเมื่อผู้ใช้คลิกปุ่มนี้, จะสามารถเปลี่ยนการเรียงลำดับของการเดินในเกม X-O ได้ไม่ว่าจะเป็นการเรียงลำดับจากการเดินแรกไปถึงการเดินล่าสุด หรือจากการเดินล่าสุดไปถึงการเดินแรก.
+4. ถ้ามีผู้เล่นชนะในเกมX-O, คุณควรจะเน้นสามช่องที่ทำให้ผู้เล่นนั้นชนะ. นี่อาจเป็นการเปลี่ยนสีของช่องเหล่านั้นหรือวิธีการที่สามารถทำให้ผู้เล่นรู้ว่าสามช่องนั้นเป็นต้นกำเนิดของการชนะ. และถ้าเกมสิ้นสุดลงโดยไม่มีใครชนะ, คุณควรจะแสดงข้อความบอกผู้เล่นว่าผลลัพธ์ของเกมคือการเสมอกัน.
+5. คุณควรจะแสดงตำแหน่งที่ผู้เล่นทำการเดินในเกม X-O ด้วยรูปแบบ (แถว, คอลัมน์). ตัวอย่างเช่น, ถ้าผู้เล่นเดินที่ช่องที่ตั้งอยู่ที่แถวที่ 2 และคอลัมน์ที่ 3, คุณอาจจะแสดงว่า "(2, 3)". คุณควรจะแสดงข้อมูลนี้ในรายการประวัติการเดิน, ซึ่งเป็นส่วนที่ผู้เล่นสามารถดูได้ว่าเคยทำการเดินไปที่ไหนบ้างในเกมนี้.
+
+ในทั่วทั้งบทเรียนนี้, คุณได้สัมผัสกับแนวคิดของ React ที่รวมถึง elements, components, props, และ state. ตอนนี้ที่คุณได้เห็นวิธีการทำงานของแนวคิดเหล่านี้ในการสร้างเกม, ลองเข้าไปดูใน [Thinking in React](https://react.dev/learn/thinking-in-react) เพื่อดูว่าแนวคิดเดียวกันของ React ทำงานอย่างไรเมื่อสร้าง UI ของแอปพลิเคชัน.
