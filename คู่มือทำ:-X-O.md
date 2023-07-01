@@ -622,7 +622,61 @@ function Square() {
 
 หลังจากที่คุณทำการเปลี่ยนแปลงตามที่กล่าวข้างต้น, โค้ดของคุณจะดูเหมือนนี้:
 
-+++โค้ดกับรูปและลองเล่นที่นี้+++
+<table>
+  <tr>
+   <td width="50%">
+
+```jsx
+import { useState } from 'react';
+
+function Square() {
+  const [value, setValue] = useState(null);
+
+  function handleClick() {
+    setValue('X');
+  }
+
+  return (
+    <button
+      className="square"
+      onClick={handleClick}
+    >
+      {value}
+    </button>
+  );
+}
+
+export default function Board() {
+  return (
+    <>
+      <div className="board-row">
+        <Square />
+        <Square />
+        <Square />
+      </div>
+      <div className="board-row">
+        <Square />
+        <Square />
+        <Square />
+      </div>
+      <div className="board-row">
+        <Square />
+        <Square />
+        <Square />
+      </div>
+    </>
+  );
+}
+```
+
+  </td>
+   <td width="50%">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/472197a0-967a-4203-85fe-f4d4244c1465">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/s7iips?file=%2FApp.js&utm_medium=sandpack)
 
 ## React Developer Tools
 
