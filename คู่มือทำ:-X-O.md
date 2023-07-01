@@ -483,7 +483,44 @@ export default function Board() {
 
 หลังจากที่คุณได้ทำการปรับปรุงแล้ว โค้ดของคุณควรจะดูเหมือนประมาณนี้.
 
-+++โค้ดกับรูปและลองเล่นที่นี้+++
+```jsx
+function Square({ value }) {
+  return <button className="square">{value}</button>;
+}
+
+export default function Board() {
+  return (
+    <>
+      <div className="board-row">
+        <Square value="1" />
+        <Square value="2" />
+        <Square value="3" />
+      </div>
+      <div className="board-row">
+        <Square value="4" />
+        <Square value="5" />
+        <Square value="6" />
+      </div>
+      <div className="board-row">
+        <Square value="7" />
+        <Square value="8" />
+        <Square value="9" />
+      </div>
+    </>
+  );
+}
+
+
+```
+
+  </td>
+   <td width="50%">
+       <img width="267" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/4e879a64-e9a2-43a3-910d-8b7f4d307f05">
+    </td>
+  </tr>
+</table>
+
+[ลองเล่นได้ที่นี่](https://codesandbox.io/s/x219pb?file=/App.js&utm_medium=sandpack)
 
 ## Making an interactive component
 
