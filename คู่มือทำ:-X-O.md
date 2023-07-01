@@ -483,6 +483,10 @@ export default function Board() {
 
 หลังจากที่คุณได้ทำการปรับปรุงแล้ว โค้ดของคุณควรจะดูเหมือนประมาณนี้.
 
+<table>
+  <tr>
+   <td width="50%">
+
 ```jsx
 function Square({ value }) {
   return <button className="square">{value}</button>;
@@ -515,7 +519,7 @@ export default function Board() {
 
   </td>
    <td width="50%">
-       <img width="267" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/4e879a64-e9a2-43a3-910d-8b7f4d307f05">
+       <img width="100%" alt="image" src="https://github.com/pok9/learn_react/assets/47868032/4e879a64-e9a2-43a3-910d-8b7f4d307f05">
     </td>
   </tr>
 </table>
